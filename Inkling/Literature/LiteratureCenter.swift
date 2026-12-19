@@ -139,3 +139,10 @@ final class LiteratureCenter {
         }
     }
 }
+
+extension LiteratureCenter {
+    func examPassages(subject: String, topic: String) async throws -> [LiteraturePassage] {
+        guard settings.literatureEnabled, let collection = settings.literatureSubjectCollections[subject] else { return [] }
+        return try await LiteratureRetrieval.passages(collection: collection, topic: topic, texts: [], store: store())
+    }
+}

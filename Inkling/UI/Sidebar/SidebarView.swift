@@ -6,6 +6,8 @@ struct SidebarView: View {
     @AppStorage(ClassicInterface.key) private var classicInterface = false
     @Environment(SubjectExportCenter.self) private var subjectExport
 
+    @State private var examSubject: SubjectRecord?
+
     static func lecturesCount(_ n: Int) -> String { UIFormat.count(n, "лекция", "лекции", "лекций") }
 
     var body: some View {
@@ -35,6 +37,7 @@ struct SidebarView: View {
             }
         }
         .listStyle(.sidebar)
+        .sheet(item: $examSubject) { ExamView(subject: $0) }
         // ⌫ на выбранном предмете — «Удалить…» с тем же подтверждением, что и в контекстном меню.
         .onDeleteCommand { if case .subject(let name) = library.scope { library.requestDeleteSubject(name) } }
         .overlay {
@@ -50,12 +53,20 @@ struct SidebarView: View {
         }
         // Как «Новая папка» в Заметках: создание раздела — внизу сайдбара, создание лекции — в списке.
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            Button("Новый предмет", systemImage: "plus.circle") { library.sheet = .newSubject }
-                .buttonStyle(.borderless)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, Spacing.l)
-                .padding(.vertical, Spacing.s)
-                .help("Новый предмет (⇧⌘N)")
+            VStack(alignment: .leading, spacing: Spacing.s) {
+                if case .subject(let name) = library.scope,
+                   let subject = library.subjects.first(where: { $0.name == name }) {
+                    Button("Экзамены", systemImage: "graduationcap") { examSubject = subject }
+                        .buttonStyle(.borderless)
+                        .padding(.horizontal, Spacing.l)
+                }
+                Button("Новый предмет", systemImage: "plus.circle") { library.sheet = .newSubject }
+                    .buttonStyle(.borderless)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Spacing.l)
+                    .padding(.vertical, Spacing.s)
+                    .help("Новый предмет (⇧⌘N)")
+            }
         }
         // Открытая лекция другого предмета закрывается: справа не остаётся лекции, которой нет в списке.
         .onChange(of: library.scope) {
@@ -72,6 +83,7 @@ struct SidebarView: View {
     @ViewBuilder
     private func subjectMenu(_ subject: SubjectRecord) -> some View {
         Button("Новая лекция…") { library.sheet = .newLecture(subject: subject.name) }
+        Button("Экзамены…", systemImage: "graduationcap") { examSubject = subject }
         Button("Переименовать…") { library.sheet = .renameSubject(subject.name) }
         Button("Показать в Finder") { library.revealInFinder(subject.folder) }
         Divider()

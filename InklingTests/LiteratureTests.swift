@@ -113,7 +113,7 @@ struct LiteratureIndexerTests {
     private static let scanText = "Электродный потенциал металла определяется уравнением Нернста и зависит от концентрации ионов."
 
     /// PDF из двух страниц: текст как слой и «скан» (текст нарисован картинкой, слоя нет).
-    private func makePDF(at url: URL) throws {
+    func makePDF(at url: URL) throws {
         var box = CGRect(x: 0, y: 0, width: 595, height: 842)
         let context = try #require(CGContext(url as CFURL, mediaBox: &box, nil))
         let nsContext = NSGraphicsContext(cgContext: context, flipped: false)

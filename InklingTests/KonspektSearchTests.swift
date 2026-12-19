@@ -89,6 +89,9 @@ struct KonspektSearchTests {
         center.refresh([LectureRecord(meta: meta, folder: dir.url)], revisions: [:])
         for _ in 0..<100 where center.texts.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
         #expect(center.snippets(for: "определители")[meta.id] != nil)
+        let hits = center.examMatches("Определители матриц и доказательство", lectures: [LectureRecord(meta: meta, folder: dir.url)])
+        #expect(hits.first?.topic == "Матрицы")
+        #expect(hits.first?.text.contains("обратной") == true)
         center.refresh([], revisions: [:])
         #expect(center.texts.isEmpty, "удалённая лекция уходит из индекса")
     }

@@ -214,3 +214,22 @@ final class KonspektSearchCenter {
         return KonspektSearchText(markdown: markdown)
     }
 }
+
+extension KonspektSearchCenter {
+    struct ExamMatch {
+        let id: UUID
+        let topic: String
+        let text: String
+        let score: Int
+    }
+
+    func examMatches(_ query: String, lectures: [LectureRecord]) -> [ExamMatch] {
+        let stems = KonspektSearchText.queryStems(query).prefix(24)
+        return lectures.compactMap { lecture -> ExamMatch? in
+            guard let source = texts[lecture.id] else { return nil }
+            let matches = stems.filter { source.contains([$0]) }
+            guard let snippet = source.snippet(for: matches, before: 12, after: 65) else { return nil }
+            return ExamMatch(id: lecture.id, topic: lecture.meta.topic, text: snippet.text, score: matches.count)
+        }.sorted { $0.score > $1.score }
+    }
+}
